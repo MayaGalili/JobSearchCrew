@@ -1,0 +1,24 @@
+[project]
+name = "jobsearchagents"
+version = "0.1.0"
+description = "JobSearchAgents using crewAI"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "crewai[tools]==1.14.4"
+]
+
+[project.scripts]
+jobsearchagents = "jobsearchagents.main:run"
+run_crew = "jobsearchagents.main:run"
+train = "jobsearchagents.main:train"
+replay = "jobsearchagents.main:replay"
+test = "jobsearchagents.main:test"
+run_with_trigger = "jobsearchagents.main:run_with_trigger"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"
