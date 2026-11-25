@@ -1,54 +1,37 @@
-# Jobsearchagents Crew
+# JobSearchCrew
 
-Welcome to the Jobsearchagents Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+JobSearchCrew uses CrewAI to turn a job URL or pasted job description into a tailored CV for the candidate profile in `master_profile.md`.
 
-## Installation
+The crew researches the role and company, calculates a fit analysis, drafts a one-page CV, and audits it for factual accuracy.
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+## Setup
 
-First, if you haven't already, install uv:
-
-```bash
-pip install uv
-```
-
-Next, navigate to your project directory and install the dependencies:
-
-(Optional) Lock the dependencies and install them by using the CLI command:
-```bash
-crewai install
-```
-### Customizing
-
-**Add your `OPENAI_API_KEY` into the `.env` file**
-
-- Modify `src/jobsearchagents/config/agents.yaml` to define your agents
-- Modify `src/jobsearchagents/config/tasks.yaml` to define your tasks
-- Modify `src/jobsearchagents/crew.py` to add your own logic, tools and specific args
-- Modify `src/jobsearchagents/main.py` to add custom inputs for your agents and tasks
-
-## Running the Project
-
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
+Requires Python 3.10-3.13 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-$ crewai run
+uv sync
 ```
 
-This command initializes the JobSearchAgents Crew, assembling the agents and assigning them tasks as defined in your configuration.
+Create a `.env` file with:
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+```text
+OPENAI_API_KEY=your-key
+SERPER_API_KEY=your-key
+```
 
-## Understanding Your Crew
+## Run
 
-The JobSearchAgents Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+From the project root:
 
-## Support
+```bash
+crewai run
+```
 
-For support, questions, or feedback regarding the Jobsearchagents Crew or crewAI.
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
+Paste a job URL or the full job description at the prompt, then press Enter and `Ctrl+D` (Mac/Linux).
 
-Let's create wonders together with the power and simplicity of crewAI.
+Generated files are saved in `outputs/`, including:
+
+- `company_and_jd_brief.md`
+- `fit_analysis.json`
+- `tailored_cv.md`
+- `Maya_Galili_CV_<timestamp>.docx`
