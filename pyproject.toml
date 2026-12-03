@@ -5,17 +5,19 @@ description = "JobSearchAgents using crewAI"
 authors = [{ name = "Your Name", email = "you@example.com" }]
 requires-python = ">=3.10,<3.14"
 dependencies = [
+    "beautifulsoup4>=4.13.5",
     "crewai[tools]==1.14.4",
     "docxtpl>=0.20.2",
+    "requests>=2.34.2",
 ]
 
 [project.scripts]
-jobsearchagents = "jobsearchagents.main:run"
-run_crew = "jobsearchagents.main:run"
-train = "jobsearchagents.main:train"
-replay = "jobsearchagents.main:replay"
-test = "jobsearchagents.main:test"
-run_with_trigger = "jobsearchagents.main:run_with_trigger"
+jobsearchagents = "main:run"
+run_crew = "main:run"
+train = "main:train"
+replay = "main:replay"
+test = "main:test"
+run_with_trigger = "main:run_with_trigger"
 
 [build-system]
 requires = ["hatchling"]
