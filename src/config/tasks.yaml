@@ -1,0 +1,74 @@
+research_task:
+  description: >
+    Analyze the provided job input (either a URL to scrape or raw job description text):
+    {job_input}
+
+    1. Extract the exact role title, company name, location/hybrid policy, must-have
+       technical requirements, nice-to-have skills, and core responsibilities.
+    2. Research the company thoroughly: its core business, recent news/financials,
+       market standing, and specifically its presence, R&D footprint, and reputation in Israel.
+  expected_output: >
+    A comprehensive structured brief containing: (A) Detailed Job Requirements Breakdown
+    (Must-Haves vs. Nice-to-Haves) and (B) Company Overview, Market Position, and
+    Operations in Israel.
+  agent: researcher
+  output_file: outputs/company_and_jd_brief.md
+
+gap_analysis_task:
+  description: >
+    Compare the candidate's Master Profile below against the extracted job requirements:
+
+    --- MASTER PROFILE ---
+    {master_profile}
+    --- END PROFILE ---
+
+    Provide an honest, rigorous evaluation:
+    - Calculate sub-scores and a weighted overall match percentage (60% must-have, 25% nice-to-have, 15% domain).
+    - List specific strengths where the candidate's experience directly satisfies the JD.
+    - List specific weaknesses/gaps (missing tools, domain gaps, or seniority mismatches).
+    - Recommend how to truthfully frame existing projects and roles to address those gaps.
+  expected_output: >
+    A structured FitAnalysisReport JSON object with scores, strengths, gaps, and framing tips.
+  agent: gap_analyst
+  context:
+    - research_task
+  output_file: outputs/fit_analysis.json
+
+cv_tailoring_task:
+  description: >
+    Using the job requirements, the gap analysis, and the candidate's Master Profile below,
+    write a tailored, 1-page English CV in clean Markdown:
+
+    --- MASTER PROFILE ---
+    {master_profile}
+    --- END PROFILE ---
+
+    STRICT GROUNDING RULE:
+    Do NOT invent any skill, tool, company, date, or achievement not explicitly found in the Master Profile.
+  expected_output: >
+    A polished, 1-page tailored CV in clean Markdown format.
+  agent: cv_writer
+  context:
+    - research_task
+    - gap_analysis_task
+
+audit_cv_task:
+  description: >
+    Review the drafted tailored CV against the candidate's Master Profile:
+
+    --- MASTER PROFILE ---
+    {master_profile}
+    --- END PROFILE ---
+
+    Verify that:
+    1. Every single technology, degree, role duration, and project claim is 100% supported
+       by the Master Profile.
+    2. The tone is sharp, action-oriented, and fits a 1-page executive/senior engineer layout.
+    3. There are no horizontal divider lines (---).
+    Output ONLY the final, verified Markdown CV ready for export.
+  expected_output: >
+    The final, audited 1-page Markdown CV.
+  agent: critic
+  context:
+    - cv_tailoring_task
+  output_file: outputs/tailored_cv.md
