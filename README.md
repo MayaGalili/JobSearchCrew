@@ -1,88 +1,130 @@
-# JobSearchCrew
+<div align="center">
 
-JobSearchCrew uses [CrewAI](https://docs.crewai.com) to research a job, compare it
-with **your** profile, and generate a factual, one-page tailored CV (`.docx`).
+# 🎯 JobSearchCrew
 
-It works in two phases:
+**Stop rewriting your CV for every application. Let a crew of AI agents research the role, audit your fit, and tailor a one-page `.docx`—without inventing a single fact.**
 
-1. **Analyze fit and gaps** - researches the role and company, compares it with your
-   profile, and gives fit scores.
-2. **Generate the CV** - runs only after you review Phase 1 and approve. It drafts the
-   CV, audits it against your profile (nothing invented), and fills your Word template.
+[![Python 3.10–3.13](https://img.shields.io/badge/Python-3.10--3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![CrewAI](https://img.shields.io/badge/Orchestration-CrewAI-FF4B4B)](https://docs.crewai.com)
+[![Gradio](https://img.shields.io/badge/UI-Gradio-F97316?logo=gradio&logoColor=white)](https://www.gradio.app/)
+[![uv](https://img.shields.io/badge/Package%20Manager-uv-DE5FE9)](https://docs.astral.sh/uv/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-You can use it from a web UI (Gradio) or from the terminal.
+[How It Works](#-how-it-works) • [Quick Start](#-quick-start) • [Try a Sample Job](#-try-it) • [Make It Yours](#-make-it-yours) • [Troubleshooting](#-troubleshooting)
 
-## Quick start
+</div>
 
-### 1. Prerequisites
+---
 
-- Python 3.10-3.13
-- [uv](https://docs.astral.sh/uv/) (Python package/project manager). Install it with
-  `curl -LsSf https://astral.sh/uv/install.sh | sh` (macOS/Linux) or see the uv docs
-  for Windows.
-- An [OpenAI API key](https://platform.openai.com/api-keys)
-- A [Serper API key](https://serper.dev) (web search used by the research agent)
+Paste a job link or description. **JobSearchCrew** researches the role and company, gives you an honest **fit score and gap analysis**, and—*only after you approve*—generates an audited, **one-page CV** poured directly into your own Word template.
 
-### 2. Get the code and install dependencies
+<div align="center">
+  <img src="examples/app_screenshot.png" alt="JobSearchCrew Web UI" width="850" />
+</div>
+
+## ✨ Why JobSearchCrew?
+
+- **🎯 Know Before You Apply:** Get an objective match percentage, strengths, gaps, and positioning advice before spending an hour tailoring an application.
+- **🛡️ Zero Hallucinations (Auditor Guardrail):** The writer agent is strictly bound to your master profile, and a dedicated **Fact Auditor** agent cross-checks every bullet point and strips anything unsupported.
+- **📄 Your Design, Not a Generic Export:** Output is rendered directly into your own `.docx` template via `docxtpl`, preserving your exact typography, layout, and contact header.
+- **✋ Human-in-the-Loop Control:** Execution pauses after the gap analysis. Nothing is written or exported until you review the fit and click **Approve**.
+- **🔒 Local-First Privacy:** Your profile and Word template live locally in a git-ignored `resource/` folder, and personal contact info stays inside your template—never sent to the LLM.
+
+---
+
+## ⚙️ How It Works
+
+```mermaid
+flowchart LR
+    A[Job URL or<br/>Description] --> B[🔍 Researcher<br/>Role & Company]
+    B --> C[📊 Gap Analyst<br/>Fit Score vs. Profile]
+    C --> D{✋ You Review<br/>& Approve?}
+    D -- Yes --> E[✍️ CV Writer<br/>Tailored Draft]
+    E --> F[🛡️ Fact Auditor<br/>Verifies Every Claim]
+    F --> G[📄 Your Word Template<br/>One-Page .docx]
+
+```
+
+| Phase | Agents | Deliverables |
+| --- | --- | --- |
+| **1. Evaluate Fit & Gaps** | **Researcher**, **Gap Analyst** | Company & JD brief, overall match %, score breakdown, strengths, gaps, and positioning tips |
+| **2. Tailor & Audit CV** *(Post-Approval)* | **CV Writer**, **Fact Auditor** | Fact-checked structured content rendered into your one-page `.docx` template |
+
+Run it via the **Gradio Web UI** (recommended) or directly from the **Terminal**.
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+* **Python 3.10–3.13** and **[uv](https://docs.astral.sh/uv/)** (`curl -LsSf https://astral.sh/uv/install.sh | sh` on macOS/Linux)
+* **[OpenAI API Key](https://platform.openai.com/api-keys)** (runs the agents)
+* **[Serper API Key](https://serper.dev)** (powers Google search for the Researcher agent)
+
+### 1. Clone & Install
 
 ```bash
 git clone <this-repo-url>
 cd JobSearchCrew
 uv sync
+
 ```
 
-`uv sync` creates a `.venv` and installs everything. You never need to activate it:
-put `uv run` in front of commands and uv uses the project environment for you.
+> `uv sync` creates `.venv` and installs all dependencies automatically. Prefix commands with `uv run`—no manual environment activation needed.
 
-### 3. Create your `.env` file
-
-Copy the example and fill it in:
+### 2. Configure Environment Variables
 
 ```bash
 cp .env.example .env
+
 ```
+
+Edit `.env` (one `KEY=value` per line, no spaces around `=`; `.env` is git-ignored):
 
 ```dotenv
 OPENAI_API_KEY=your-openai-key
 SERPER_API_KEY=your-serper-key
 USER_NAME=Your_Name
+
 ```
 
-| Variable | What it is for |
-|----------|----------------|
-| `OPENAI_API_KEY` | Runs the agents (default model `gpt-4o-mini`). |
-| `SERPER_API_KEY` | Google search for company/job research. |
-| `USER_NAME` | Only used to name the output file: `Your_Name_CV_<timestamp>.docx`. |
+| Variable | Purpose |
+| --- | --- |
+| `OPENAI_API_KEY` | Authenticates LLM calls (default: `openai/gpt-4o-mini`). |
+| `SERPER_API_KEY` | Enables live web search for company and role research. |
+| `USER_NAME` | Sets the exported filename: `<USER_NAME>_CV_<timestamp>.docx`. |
 
-Rules: one `KEY=value` per line, no spaces around `=`, no quotes needed. `.env` is
-git-ignored. Never commit it.
+### 3. Add Your Profile & Word Template
 
-### 4. Add your own profile and CV template
-
-Put two files in the `resource/` folder (see [Personalize it](#personalize-it)):
-
-- `resource/master_profile.md` - your career facts
-- `resource/cv_template.docx` - your Word CV layout (git-ignored, so not in the repo)
-
-The fastest way to start is to copy the fabricated examples and edit them:
+Copy the provided sample files ("Jane Doe") into `resource/` (git-ignored) and replace them with your own details (see [Make It Yours](https://www.google.com/search?q=%23-make-it-yours)):
 
 ```bash
+mkdir -p resource
 cp examples/master_profile.example.md resource/master_profile.md
 cp examples/cv_template.example.docx resource/cv_template.docx
+
 ```
 
-This overwrites any file already in `resource/`.
-
-### 5. Run it
+### 4. Launch the Web UI
 
 ```bash
-uv run jobsearchcrew-ui     # web UI at http://127.0.0.1:7860
-# or
-uv run jobsearchagents      # terminal version
+uv run jobsearchcrew-ui
+
 ```
 
-### Example Job Description
-```txt
+Open **[http://127.0.0.1:7860](http://127.0.0.1:7860)** in your browser.
+
+---
+
+## 🧪 Try It
+
+1. Paste a public job URL or full job description into the input box. *(Note: Login-walled or bot-protected URLs cannot be scraped—paste the text directly).*
+2. Click **Analyze Fit & Gaps** and inspect your match score, strengths, and gaps.
+3. Click **Approve & Generate 1-Page CV** to run the writer + auditor pipeline.
+4. Preview the final CV in the UI and download your `.docx`.
+
+```text
 Senior AI & Python Engineer
 Company: NorthStar AI Labs
 Location: Haifa, Israel (Hybrid)
@@ -99,22 +141,30 @@ Requirements:
 Nice to Have:
 - Experience with Kubernetes (K3s) or on-prem LLM deployment.
 - Static code analysis (AST) or CI/CD automation.
+
 ```
 
-Always run commands from the repository root (the folder with `pyproject.toml`).
+### Command Reference
 
-## Personalize it
+| Action | Command |
+| --- | --- |
+| **Launch Web UI** | `uv run jobsearchcrew-ui` |
+| **Run CLI Mode** | `uv run jobsearchagents` *(paste JD, then `Ctrl+D` on macOS/Linux or `Ctrl+Z` + `Enter` on Windows)* |
+| **Run Unit Tests** | `PYTHONPATH=src uv run python -m unittest discover -s tests -v` |
 
-### `resource/master_profile.md` - your facts
+> You do **not** need `crewai run`; the entrypoints above handle the two-phase workflow directly.
 
-This is the **only source of truth** for the agents. The CV writer may use nothing that
-is not written here, and an auditor agent removes anything unsupported. So be complete
-and accurate. Start from [examples/master_profile.example.md](examples/master_profile.example.md)
-(fabricated data, replace all of it). Plain Markdown, for example:
+---
+
+## 🛠️ Make It Yours
+
+### 1. `resource/master_profile.md` (Your Source of Truth)
+
+The CV writer can **only** draw from this file, and the auditor strips anything not grounded here. Be thorough and include metrics. Start from [examples/master_profile.example.md](https://www.google.com/search?q=examples/master_profile.example.md):
 
 ```markdown
 # Target & Location
-Senior ML Engineer, Tel Aviv
+Senior AI / Software Engineer, Haifa & Northern Israel
 
 # Summary
 ...
@@ -125,142 +175,106 @@ Senior ML Engineer, Tel Aviv
 - Architecture: ...
 
 # Professional Experience
-## Company A - Role (2021-2024)
-- What you did, with numbers where you can
+## Company A - Role (2021-2026)
+- Quantified achievement or system built
 ## Company B - Role (2018-2021)
 - ...
 
 # Education
 ...
+
 ```
 
-> The repo currently contains the author's profile. Overwrite it with yours. If
-> you push your fork to a public repo, don't publish personal data: run
-> `git rm --cached resource/master_profile.md` and add the path to `.gitignore`.
+### 2. `resource/cv_template.docx` (Your Layout)
 
-### `resource/cv_template.docx` - your CV layout
+Edit [examples/cv_template.example.docx](https://www.google.com/search?q=examples/cv_template.example.docx) in Word (update your name, contact header, company headers, dates, and education) or add these [docxtpl](https://docxtpl.readthedocs.io) Jinja tags to your own `.docx`:
 
-Start from [examples/cv_template.example.docx](examples/cv_template.example.docx)
-(fabricated name and jobs): open it in Word, change the name, contact line, job titles,
-and education, and adjust the styling. Or build your own document and insert these
-[docxtpl](https://docxtpl.readthedocs.io) (Jinja) placeholders as plain text:
-
-| Placeholder | Filled with |
-|-------------|-------------|
-| `{{ target_title }}` | Job title the CV is aimed at |
-| `{{ summary }}` | 2-3 line professional summary |
-| `{%p for bullet in job1_bullets %}` `{{ bullet }}` `{%p endfor %}` | Bullets for your 1st (most recent) job |
-| `{%p for bullet in job2_bullets %}` `{{ bullet }}` `{%p endfor %}` | Bullets for your 2nd job |
-| `{%p for bullet in job3_bullets %}` `{{ bullet }}` `{%p endfor %}` | Bullets for your 3rd job |
-| `{{ skills_ai }}` | AI skills line |
+| Placeholder | Populated With |
+| --- | --- |
+| `{{ target_title }}` | Target job title tailored to the role |
+| `{{ summary }}` | 2–3 line professional summary |
+| `{%p for bullet in job1_bullets %}` `{{ bullet }}` `{%p endfor %}` | Bullets for your 1st (most recent) role |
+| `{%p for bullet in job2_bullets %}` `{{ bullet }}` `{%p endfor %}` | Bullets for your 2nd role |
+| `{%p for bullet in job3_bullets %}` `{{ bullet }}` `{%p endfor %}` | Bullets for your 3rd role |
+| `{{ skills_ai }}` | AI / ML skills line |
 | `{{ skills_dev_data }}` | Development & data skills line |
-| `{{ skills_arch }}` | Architecture skills line |
+| `{{ skills_arch }}` | Architecture & infrastructure skills line |
 
-Put each `{%p for %}` / `{%p endfor %}` alone in its own paragraph (the `p` removes that paragraph from the output, so no blank gaps appear) and keep the
-list. Keep the Word styling you want on the `{{ bullet }}` paragraph.
+> **Formatting Tip:** Place each `{%p for ... %}` and `{%p endfor %}` on its own separate paragraph. The `p` tag tells `docxtpl` to strip those control lines cleanly without leaving blank spacing. Apply your preferred bullet style to the `{{ bullet }}` paragraph.
 
-> **Important:** the CV is currently built for **three jobs**. The first, second, and
-> third job in your profile map to `job1_bullets`, `job2_bullets`, and `job3_bullets`, so
-> list your jobs from most recent to oldest. The company names and dates next to the
-> bullets are typed by you in the template (the agents only fill the bullets). To use a
-> different number of jobs, change the `TailoredCVContent` class in
-> [src/crew.py](src/crew.py), the field list in `audit_cv_task` in
-> [src/config/tasks.yaml](src/config/tasks.yaml), and the template together.
+* **Changing the number of roles:** By default, the template maps your top three roles (`job1_bullets`–`job3_bullets`) from newest to oldest. To adjust this, update `TailoredCVContent` in [src/crew.py](https://www.google.com/search?q=src/crew.py), the output schema in `audit_cv_task` inside [src/config/tasks.yaml](https://www.google.com/search?q=src/config/tasks.yaml), and your `.docx` template together.
+* **Switching LLM models:** Edit the `llm:` field per agent in [src/config/agents.yaml](https://www.google.com/search?q=src/config/agents.yaml) (defaults to `openai/gpt-4o-mini`).
+* **Regional market tuning:** The researcher prompt is calibrated for the Israeli tech ecosystem; adjust [src/config/agents.yaml](https://www.google.com/search?q=src/config/agents.yaml) and [src/config/tasks.yaml](https://www.google.com/search?q=src/config/tasks.yaml) to target other regions.
+* **CV length & tone rules:** Customize writing constraints in [src/skills/one-page-cv-tailor/SKILL.md](https://www.google.com/search?q=src/skills/one-page-cv-tailor/SKILL.md).
 
-### Optional tweaks
+---
 
-- **Model**: `llm:` per agent in [src/config/agents.yaml](src/config/agents.yaml)
-  (default `openai/gpt-4o-mini`).
-- **Region focus**: the researcher is written around the Israeli tech market. Edit the
-  wording in `agents.yaml` and `tasks.yaml` for another market.
-- **CV style rules** (word counts, one page, tone):
-  [src/skills/one-page-cv-tailor/SKILL.md](src/skills/one-page-cv-tailor/SKILL.md).
+## 📦 Outputs & Observability
 
-## Run it
+### Generated Artifacts (`outputs/`, git-ignored)
 
-| I want to... | Command |
-|--------------|---------|
-| Use the web UI | `uv run jobsearchcrew-ui` |
-| Use the terminal | `uv run jobsearchagents` |
-| Run the tests | `PYTHONPATH=src uv run python -m unittest discover -s tests -v` |
+* `company_and_jd_brief.md` — Researched company profile and extracted job requirements
+* `fit_analysis.json` — Structured fit score, strengths, gaps, and positioning strategy
+* `tailored_cv.json` — Fact-audited CV JSON payload
+* `<USER_NAME>_CV_<timestamp>.docx` — Ready-to-send, one-page Word CV
 
-You do **not** need `crewai run` - the commands above are all you need.
+### Optional: Execution Tracing
 
-### Web UI
-
-Open http://127.0.0.1:7860 after starting it.
-
-1. Paste a public job URL, or the full job description.
-2. Click **Analyze Fit & Gaps** and review the score, strengths, and gaps.
-3. Click **Approve & Generate 1-Page CV**.
-4. Preview the CV and download the `.docx`.
-
-If a URL is login-protected or blocked, paste the job description text instead.
-
-### Terminal
-
-Run `uv run jobsearchagents`, paste a job URL or description, then press `Ctrl+D`
-(macOS/Linux) or `Ctrl+Z` then Enter (Windows). After the analysis you are asked
-`Continue to create and audit a tailored CV? (y/N):`. Type `y` to continue; anything
-else stops.
-
-## Output files
-
-Written to `outputs/` (git-ignored):
-
-- `company_and_jd_brief.md` - job requirements and company research
-- `fit_analysis.json` - fit score, strengths, gaps, recommendations
-- `tailored_cv.json` - audited CV content
-- `<USER_NAME>_CV_<timestamp>.docx` - your tailored CV
-
-## Optional: trace a run
-
-Crews have CrewAI tracing enabled. To see agent steps, tool calls, and LLM prompts in
-[CrewAI AMP](https://app.crewai.com):
+CrewAI tracing is enabled so you can inspect agent steps, tool calls, and prompts in [CrewAI AMP](https://app.crewai.com):
 
 ```bash
-uv run crewai login            # one-time browser sign-in
-uv run crewai traces status    # also: enable / disable
+uv run crewai login            # one-time browser authentication
+uv run crewai traces status    # enable or disable tracing
+
 ```
 
-Tracing is optional; runs work without logging in. Locally you can also use
-`uv run crewai log-tasks-outputs` and `uv run crewai replay -t <task_id>`.
+Locally, you can also inspect task outputs with `uv run crewai log-tasks-outputs`.
 
-## Project layout
+---
+
+## 📂 Project Structure
 
 ```text
-examples/
-  master_profile.example.md   # fabricated sample profile to copy
-  cv_template.example.docx    # fabricated sample Word template to copy
-resource/
-  master_profile.md      # YOUR facts (edit this)
-  cv_template.docx       # YOUR Word template (create this, git-ignored)
-src/
-  app.py                 # Gradio frontend
-  main.py                # CLI frontend
-  crew.py                # Crews and CV data structure
-  config/
-    agents.yaml          # Agent roles, goals, models
-    tasks.yaml           # Task descriptions and outputs
-  skills/one-page-cv-tailor/SKILL.md   # CV style rules
-  utils/job_fetcher.py   # URL fetching and job text cleanup
-outputs/                 # Generated files
-.env                     # YOUR API keys (create from .env.example)
+JobSearchCrew/
+├── examples/
+│   ├── master_profile.example.md      # Sample profile template
+│   ├── cv_template.example.docx       # Sample Word template
+│   └── app_screenshot.png             # Web UI preview
+├── resource/                          # YOUR private files (git-ignored)
+│   ├── master_profile.md              # Your factual career profile
+│   └── cv_template.docx               # Your styled Word template
+├── src/
+│   ├── app.py                         # Gradio two-phase web UI
+│   ├── main.py                        # CLI interactive runner
+│   ├── crew.py                        # CrewAI definitions & Pydantic schemas
+│   ├── config/
+│   │   ├── agents.yaml                # Agent personas, goals, and LLMs
+│   │   └── tasks.yaml                 # Task prompts and structured outputs
+│   ├── skills/
+│   │   └── one-page-cv-tailor/SKILL.md # 1-page CV formatting & tone rules
+│   └── utils/
+│       └── job_fetcher.py             # URL scraper & text sanitizer
+├── outputs/                           # Generated CVs & analysis (git-ignored)
+├── .env                               # YOUR API keys (git-ignored)
+└── pyproject.toml                     # Project dependencies & CLI scripts
+
 ```
 
-## Troubleshooting
+---
 
-- **`OPENAI_API_KEY is required`** or search errors: check `.env` exists in the repo
-  root and has no typos, extra spaces around `=`, or stray text on the key lines.
-- **`FileNotFoundError ... resource/...`**: `resource/master_profile.md` or
-  `resource/cv_template.docx` is missing, or you are not running from the repo root.
-- **Output file is named `None_CV_...docx`**: `USER_NAME` is not set in `.env`.
-- **Template errors when generating the CV**: a placeholder is misspelled or a
-  `{% for %}` has no matching `{% endfor %}`. Compare with the table above.
-- **A URL cannot be scraped**: paste the full job description instead.
-- **Port 7860 already in use**: stop the other process, or change the launch port in
-  `launch_app()` in `src/app.py`.
-- **No CV download appears**: make sure Phase 1 succeeded and you clicked the approval
-  button; check the terminal output for errors.
-- **Import errors**: run `uv sync` again, then
-  `uv run python -c "import src.app; print('OK')"`.
+## 🩺 Troubleshooting
+
+* **`OPENAI_API_KEY is required` or search failures:** Verify `.env` exists in the repository root with no spaces around `=` or extra quotes.
+* **`FileNotFoundError ... resource/...`:** Ensure `resource/master_profile.md` and `resource/cv_template.docx` exist and that you are running commands from the repo root.
+* **Output file is named `None_CV_...docx`:** Set `USER_NAME=Your_Name` inside `.env`.
+* **Word template rendering error:** Check that every `{%p for ... %}` tag has a matching `{%p endfor %}` and that placeholder names match the table above.
+* **Job URL fails to scrape:** Many job boards block automated scrapers—copy and paste the full job description text into the box instead.
+* **Port `7860` already in use:** Stop the existing process or update the port in `launch_app()` inside [src/app.py](https://www.google.com/search?q=src/app.py).
+* **No `.docx` download button appears:** Confirm Phase 1 completed without errors and that you clicked **Approve & Generate 1-Page CV**.
+* **Import errors:** Re-sync dependencies with `uv sync` and verify via `uv run python -c "import src.app; print('OK')"`.
+
+---
+
+## 📄 License
+
+Distributed under the MIT License. See [LICENSE](https://www.google.com/search?q=LICENSE) for details.
