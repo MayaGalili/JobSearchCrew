@@ -113,7 +113,6 @@ class Jobsearchagents():
     def research_task(self) -> Task:
         return Task(
             config=self.tasks_config['research_task'], # type: ignore[index]
-            human_input=True, 
         )
 
     @task
@@ -141,13 +140,61 @@ class Jobsearchagents():
         output_pydantic=TailoredCVContent,
     )
 
+    def evaluation_crew(self) -> Crew:
+        """Run job research followed by candidate fit and gap analysis."""
+        research_task = self.research_task()
+        gap_analysis_task = self.gap_analysis_task()
+        gap_analysis_task.context = [research_task]
+
+        return Crew(
+            agents=[self.researcher(), self.gap_analyst()],
+            tasks=[research_task, gap_analysis_task],
+            process=Process.sequential,
+            verbose=True,
+            tracing=True,
+        )
+
     @crew
     def crew(self) -> Crew:
         """Creates the Jobsearchagents crew"""
+        research_task = self.research_task()
+        gap_analysis_task = self.gap_analysis_task()
+        cv_tailoring_task = self.cv_tailoring_task()
+        audit_cv_task = self.audit_cv_task()
+
+        gap_analysis_task.context = [research_task]
+        cv_tailoring_task.context = [research_task, gap_analysis_task]
+        audit_cv_task.context = [cv_tailoring_task]
+
         return Crew(
-            agents=self.agents, # Automatically created by the @agent decorator
-            tasks=self.tasks, # Automatically created by the @task decorator
+            agents=[
+                self.researcher(),
+                self.gap_analyst(),
+                self.cv_writer(),
+                self.critic(),
+            ],
+            tasks=[
+                research_task,
+                gap_analysis_task,
+                cv_tailoring_task,
+                audit_cv_task,
+            ],
             process=Process.sequential,
             verbose=True,
-            tracing=True
-            )
+            tracing=True,
+        )
+
+    def tailoring_crew(self) -> Crew:
+        """Tailor and audit the CV after the user approves the fit analysis."""
+        cv_tailoring_task = self.cv_tailoring_task()
+        audit_cv_task = self.audit_cv_task()
+        audit_cv_task.context = [cv_tailoring_task]
+
+        return Crew(
+            agents=[self.cv_writer(), self.critic()],
+            tasks=[cv_tailoring_task, audit_cv_task],
+            process=Process.sequential,
+            memory=False,
+            verbose=True,
+            tracing=True,
+        )

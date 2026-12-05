@@ -23,21 +23,30 @@ gap_analysis_task:
     --- END PROFILE ---
 
     Provide an honest, rigorous evaluation:
-    - Calculate sub-scores and a weighted overall match percentage (60% must-have, 25% nice-to-have, 15% domain).
-    - List specific strengths where the candidate's experience directly satisfies the JD.
-    - List specific weaknesses/gaps (missing tools, domain gaps, or seniority mismatches).
-    - Recommend how to truthfully frame existing projects and roles to address those gaps.
+    - Overall Fit Score (0-100%) with a 2-sentence bottom-line verdict.
+    - Strong Matches (what aligns well: experience, tech stack, domain, location/hybrid fit).
+    - Key Gaps & Friction Points (missing required skills, seniority/domain mismatches, location constraints).
   expected_output: >
     A structured FitAnalysisReport JSON object with scores, strengths, gaps, and framing tips.
   agent: gap_analyst
-  context:
-    - research_task
   output_file: outputs/fit_analysis.json
 
 cv_tailoring_task:
   description: >
-    Using the job requirements, the gap analysis, and the candidate's Master Profile below,
-    write a tailored, 1-page English CV in clean Markdown:
+    Use the following job and company research:
+
+    --- RESEARCH BRIEF ---
+    {research_output}
+    --- END RESEARCH BRIEF ---
+
+    Use the following candidate fit and gap analysis:
+
+    --- FIT & GAP ANALYSIS ---
+    {gap_analysis_output}
+    --- END FIT & GAP ANALYSIS ---
+
+    Using those results and the candidate's Master Profile below, write a tailored,
+    1-page English CV in clean Markdown:
 
     --- MASTER PROFILE ---
     {master_profile}
@@ -48,9 +57,6 @@ cv_tailoring_task:
   expected_output: >
     A polished, 1-page tailored CV in clean Markdown format.
   agent: cv_writer
-  context:
-    - research_task
-    - gap_analysis_task
 
 audit_cv_task:
   description: >
@@ -65,10 +71,12 @@ audit_cv_task:
        by the Master Profile.
     2. The tone is sharp, action-oriented, and fits a 1-page executive/senior engineer layout.
     3. There are no horizontal divider lines (---).
-    Output ONLY the final, verified Markdown CV ready for export.
+    Return the final CV as structured content with these fields:
+    target_title, summary, nrgene_bullets, gm_bullets, emc_bullets, skills_ai,
+    skills_dev_data, and skills_arch. Keep the experience bullet counts within
+    the schema limits and do not add unsupported facts.
   expected_output: >
-    The final, audited 1-page Markdown CV.
+    A final, audited TailoredCVContent object matching the required fields and
+    constraints for export to the CV template.
   agent: critic
-  context:
-    - cv_tailoring_task
-  output_file: outputs/tailored_cv.md
+  output_file: outputs/tailored_cv.json
