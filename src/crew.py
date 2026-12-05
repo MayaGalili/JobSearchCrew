@@ -70,7 +70,7 @@ def render_cv_docx(
         output_path = Path(output_dir) / f"{user_name}_CV_{timestamp}.docx"
 
         doc = DocxTemplate(template_path)
-        doc.render(cv_data.model_dump())
+        doc.render(cv_data.model_dump(), autoescape=True)
         doc.save(output_path)
 
         print(f"Saved tailored CV to: {output_path}")

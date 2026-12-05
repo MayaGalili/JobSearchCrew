@@ -63,6 +63,32 @@ def _format_fit_report(eval_result: Any, gap_analysis_output: str) -> str:
 
     return "\n".join(lines)
 
+from docx import Document
+
+def _extract_full_cv_text(docx_path: str | Path) -> str:
+    doc = Document(str(docx_path))
+    blocks = []
+
+    for section in doc.sections:
+        for p in section.header.paragraphs:
+            if p.text.strip():
+                blocks.append(p.text.strip())
+
+    for table in doc.tables:
+        for row in table.rows:
+            row_text = " | ".join(
+                cell.text.strip().replace("\n", " ")
+                for cell in row.cells
+                if cell.text.strip()
+            )
+            if row_text and row_text not in blocks:
+                blocks.append(row_text)
+
+    for p in doc.paragraphs:
+        if p.text.strip():
+            blocks.append(p.text.strip())
+
+    return "\n\n".join(blocks)
 
 def _cv_markdown(cv_content: Any) -> str:
     if hasattr(cv_content, "model_dump"):
@@ -80,9 +106,9 @@ def _cv_markdown(cv_content: Any) -> str:
             lines.extend(f"- {bullet}" for bullet in bullets)
             lines.append("")
 
-    append_bullets("Experience - Job 1", data.get("job1_bullets"))
-    append_bullets("Experience - Job 2", data.get("job2_bullets"))
-    append_bullets("Experience - Job 3", data.get("job3_bullets"))
+    append_bullets("Experience - NRGene", data.get("nrgene_bullets"))
+    append_bullets("Experience - General Motors", data.get("gm_bullets"))
+    append_bullets("Experience - EMC", data.get("emc_bullets"))
 
     skills = [
         ("AI", data.get("skills_ai")),
@@ -149,7 +175,7 @@ def generate_cv(session: dict[str, Any]):
         output_dir = PROJECT_ROOT / "outputs"
         output_dir.mkdir(parents=True, exist_ok=True)
         output_path = render_cv_docx(cv_content, output_dir=str(output_dir))
-        return _cv_markdown(cv_content), str(output_path)
+        return _extract_full_cv_text(output_path), str(output_path)
     except Exception as exc:
         return f"## Error\n\n{exc}", None
 

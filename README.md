@@ -81,6 +81,26 @@ uv run jobsearchcrew-ui     # web UI at http://127.0.0.1:7860
 uv run jobsearchagents      # terminal version
 ```
 
+### Example Job Description
+```txt
+Senior AI & Python Engineer
+Company: NorthStar AI Labs
+Location: Haifa, Israel (Hybrid)
+
+About the Role:
+We are building multi-agent AI workflows and scalable data pipelines for enterprise code and document intelligence. Looking for a hands-on engineer to architect production LLM systems and backend services.
+
+Requirements:
+- 5+ years of production Python experience, Docker, and AWS.
+- Hands-on experience building LLM agents, RAG pipelines, and structured outputs (Pydantic, LangGraph, or CrewAI).
+- Strong algorithmic and data processing background (SQL, pandas, graph/time-series analysis).
+- B.Sc. or M.Sc. in Computer Science or related field.
+
+Nice to Have:
+- Experience with Kubernetes (K3s) or on-prem LLM deployment.
+- Static code analysis (AST) or CI/CD automation.
+```
+
 Always run commands from the repository root (the folder with `pyproject.toml`).
 
 ## Personalize it
@@ -114,7 +134,7 @@ Senior ML Engineer, Tel Aviv
 ...
 ```
 
-> The repo currently contains the author's real profile. Overwrite it with yours. If
+> The repo currently contains the author's profile. Overwrite it with yours. If
 > you push your fork to a public repo, don't publish personal data: run
 > `git rm --cached resource/master_profile.md` and add the path to `.gitignore`.
 
@@ -129,14 +149,14 @@ and education, and adjust the styling. Or build your own document and insert the
 |-------------|-------------|
 | `{{ target_title }}` | Job title the CV is aimed at |
 | `{{ summary }}` | 2-3 line professional summary |
-| `{% for bullet in job1_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 1st (most recent) job |
-| `{% for bullet in job2_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 2nd job |
-| `{% for bullet in job3_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 3rd job |
+| `{%p for bullet in job1_bullets %}` `{{ bullet }}` `{%p endfor %}` | Bullets for your 1st (most recent) job |
+| `{%p for bullet in job2_bullets %}` `{{ bullet }}` `{%p endfor %}` | Bullets for your 2nd job |
+| `{%p for bullet in job3_bullets %}` `{{ bullet }}` `{%p endfor %}` | Bullets for your 3rd job |
 | `{{ skills_ai }}` | AI skills line |
 | `{{ skills_dev_data }}` | Development & data skills line |
 | `{{ skills_arch }}` | Architecture skills line |
 
-Put each `{% for %}` / `{% endfor %}` in its own paragraph so the bullets come out as a
+Put each `{%p for %}` / `{%p endfor %}` alone in its own paragraph (the `p` removes that paragraph from the output, so no blank gaps appear) and keep the
 list. Keep the Word styling you want on the `{{ bullet }}` paragraph.
 
 > **Important:** the CV is currently built for **three jobs**. The first, second, and
