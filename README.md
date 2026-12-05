@@ -31,6 +31,14 @@ crewai run
 Paste a job URL or the full job description at the prompt, then press Enter and `Ctrl+D` (Mac/Linux).
 Review the printed research brief and fit/gap analysis. Enter `y` or `yes` to continue to CV tailoring and auditing; any other response stops the run without generating a CV.
 
+To use the Gradio interface instead of the CLI:
+
+```bash
+uv run jobsearchcrew-ui
+```
+
+The UI runs the same research and fit/gap crew first. It displays the analysis and enables CV generation only after you approve it.
+
 Generated files are saved in `outputs/`, including:
 
 - `company_and_jd_brief.md`

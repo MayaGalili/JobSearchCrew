@@ -27,7 +27,7 @@ def run():
   """
   try:
     raw_job_input = get_job_input()
-    job_description = fetch_job_description(raw_job_input)
+    job_description = fetch_job_description(raw_job_input, fallback_to_cli=True)
     master_profile = Path("master_profile.md").read_text(encoding="utf-8")
 
     os.makedirs("outputs", exist_ok=True)

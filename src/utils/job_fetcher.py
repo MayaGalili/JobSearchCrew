@@ -2,10 +2,11 @@ import re
 import requests
 from bs4 import BeautifulSoup
 
-def fetch_job_description(job_input: str) -> str:
+def fetch_job_description(job_input: str, fallback_to_cli: bool = True) -> str:
     """
     If job_input is a URL, fetch and clean the page text deterministically.
-    Falls back to manual paste if the site blocks scraping (e.g., LinkedIn).
+    Falls back to terminal input in CLI mode, or raises a clear ValueError in
+    non-CLI mode.
     """
     cleaned_input = job_input.strip()
     if not cleaned_input.startswith(("http://", "https://")):
@@ -40,6 +41,13 @@ def fetch_job_description(job_input: str) -> str:
         return clean_text[:6000]
 
     except Exception as e:
+        message = (
+            "Could not scrape URL automatically. "
+            "Please paste the full job description text directly."
+        )
+        if not fallback_to_cli:
+            raise ValueError(message) from e
+
         print(f"⚠️ Could not scrape URL automatically ({e}).")
         print("Paste the job description text below (type 'END' on a new line when done):")
         pasted_lines = []
