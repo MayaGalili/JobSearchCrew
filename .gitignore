@@ -223,5 +223,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Private
-cv_template.docx
-/outputs
+resource/cv_template.docx
+/outputs.DS_Store
+.DS_Store

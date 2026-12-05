@@ -37,7 +37,7 @@ def fetch_job_description(job_input: str, fallback_to_cli: bool = True) -> str:
         if len(clean_text) < 250 or "Sign in" in clean_text[:300]:
             raise ValueError("Page content looks blocked or behind a login wall.")
 
-        print(f"✅ Fetched {len(clean_text)} chars from URL.")
+        print(f"Fetched {len(clean_text)} chars from URL.")
         return clean_text[:6000]
 
     except Exception as e:
@@ -48,7 +48,7 @@ def fetch_job_description(job_input: str, fallback_to_cli: bool = True) -> str:
         if not fallback_to_cli:
             raise ValueError(message) from e
 
-        print(f"⚠️ Could not scrape URL automatically ({e}).")
+        print(f"!!!Could not scrape URL automatically ({e}).")
         print("Paste the job description text below (type 'END' on a new line when done):")
         pasted_lines = []
         while True:

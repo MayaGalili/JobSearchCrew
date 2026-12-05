@@ -2,6 +2,7 @@ from crewai.tools import BaseTool
 from typing import Type
 from pydantic import BaseModel, Field
 
+# PLACEHOLDER FOR FUTURE TOOLS
 
 class MyCustomToolInput(BaseModel):
     """Input schema for MyCustomTool."""

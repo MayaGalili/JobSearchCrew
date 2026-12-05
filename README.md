@@ -35,12 +35,15 @@ Create a `.env` file in the repository root:
 ```dotenv
 OPENAI_API_KEY=your-openai-key
 SERPER_API_KEY=your-serper-key
+USER_NAME=your-full-name
 ```
 
-Do not commit `.env`. Keep the following project files unchanged:
+Do not commit `.env`. 
 
-- `master_profile.md`
-- `cv_template.docx`
+Update the following project files with your specific changes:
+
+- `resource/master_profile.md`
+- `resource/cv_template.docx`
 
 Verify the installation:
 
@@ -108,7 +111,7 @@ The application writes generated data to `outputs/` and creates `logs/` as neede
 - `company_and_jd_brief.md` - extracted requirements and company research
 - `fit_analysis.json` - structured fit score, strengths, gaps, and recommendations
 - `tailored_cv.json` - audited structured CV content used for Word rendering
-- `Maya_Galili_CV_<timestamp>.docx` - downloadable tailored CV
+- `<user_name>_CV_<timestamp>.docx` - downloadable tailored CV
 
 ## Trace a CrewAI run
 

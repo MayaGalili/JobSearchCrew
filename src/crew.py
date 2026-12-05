@@ -1,3 +1,4 @@
+import os
 from datetime import datetime
 from pathlib import Path
 from docxtpl import DocxTemplate
@@ -7,8 +8,12 @@ from crewai.project import CrewBase, agent, crew, task
 from crewai_tools import SerperDevTool
 from pydantic import BaseModel, Field
 
+from dotenv import load_dotenv
+load_dotenv(override=True)
+
 search_tool = SerperDevTool(n_results=3)
 
+user_name = os.getenv("USER_NAME")
 
 class ScoreBreakdown(BaseModel):
   must_have_skills_score: int = Field(..., ge=0, le=100)
@@ -57,12 +62,12 @@ def load_skill_text(skill_name: str) -> str:
 
 def render_cv_docx(
     cv_data,
-    template_path: str = "cv_template.docx",
+    template_path: str = "resource/cv_template.docx",
     output_dir: str = "outputs",
     ) -> Path:
         Path(output_dir).mkdir(parents=True, exist_ok=True)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        output_path = Path(output_dir) / f"Maya_Galili_CV_{timestamp}.docx"
+        output_path = Path(output_dir) / f"{user_name}_CV_{timestamp}.docx"
 
         doc = DocxTemplate(template_path)
         doc.render(cv_data.model_dump())
