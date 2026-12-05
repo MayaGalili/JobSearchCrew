@@ -1,202 +1,230 @@
 # JobSearchCrew
 
-JobSearchCrew uses CrewAI to research a job, compare it with the candidate profile
-in `master_profile.md`, and generate a factual, one-page tailored CV.
+JobSearchCrew uses [CrewAI](https://docs.crewai.com) to research a job, compare it
+with **your** profile, and generate a factual, one-page tailored CV (`.docx`).
 
-The application has two explicit phases:
+It works in two phases:
 
-1. **Analyze fit and gaps** - the evaluation crew researches the role and company,
-   compares the candidate profile with the job requirements, and calculates fit scores.
-2. **Generate the CV** - this starts only after you review Phase 1 and approve it.
-   The tailoring crew drafts the CV, audits it against `master_profile.md`, and renders
-   a `.docx` file.
+1. **Analyze fit and gaps** - researches the role and company, compares it with your
+   profile, and gives fit scores.
+2. **Generate the CV** - runs only after you review Phase 1 and approve. It drafts the
+   CV, audits it against your profile (nothing invented), and fills your Word template.
 
-Both the Gradio UI and CLI use the same `evaluation_crew()` and `tailoring_crew()`
-implementations in [src/crew.py](src/crew.py).
+You can use it from a web UI (Gradio) or from the terminal.
 
-## Requirements
+## Quick start
 
-- macOS, Linux, or Windows
+### 1. Prerequisites
+
 - Python 3.10-3.13
-- [uv](https://docs.astral.sh/uv/)
-- An OpenAI API key
-- A Serper API key for the web research tool
+- [uv](https://docs.astral.sh/uv/) (Python package/project manager). Install it with
+  `curl -LsSf https://astral.sh/uv/install.sh | sh` (macOS/Linux) or see the uv docs
+  for Windows.
+- An [OpenAI API key](https://platform.openai.com/api-keys)
+- A [Serper API key](https://serper.dev) (web search used by the research agent)
 
-## Install locally
-
-Run these commands from the repository root:
+### 2. Get the code and install dependencies
 
 ```bash
+git clone <this-repo-url>
+cd JobSearchCrew
 uv sync
 ```
 
-Create a `.env` file in the repository root:
+`uv sync` creates a `.venv` and installs everything. You never need to activate it:
+put `uv run` in front of commands and uv uses the project environment for you.
+
+### 3. Create your `.env` file
+
+Copy the example and fill it in:
+
+```bash
+cp .env.example .env
+```
 
 ```dotenv
 OPENAI_API_KEY=your-openai-key
 SERPER_API_KEY=your-serper-key
-USER_NAME=your-full-name
+USER_NAME=Your_Name
 ```
 
-Do not commit `.env`. 
+| Variable | What it is for |
+|----------|----------------|
+| `OPENAI_API_KEY` | Runs the agents (default model `gpt-4o-mini`). |
+| `SERPER_API_KEY` | Google search for company/job research. |
+| `USER_NAME` | Only used to name the output file: `Your_Name_CV_<timestamp>.docx`. |
 
-Update the following project files with your specific changes:
+Rules: one `KEY=value` per line, no spaces around `=`, no quotes needed. `.env` is
+git-ignored. Never commit it.
 
-- `resource/master_profile.md`
-- `resource/cv_template.docx`
+### 4. Add your own profile and CV template
 
-Verify the installation:
+Put two files in the `resource/` folder (see [Personalize it](#personalize-it)):
+
+- `resource/master_profile.md` - your career facts (replace the example)
+- `resource/cv_template.docx` - your Word CV layout (you create this, it is not in the repo)
+
+### 5. Run it
 
 ```bash
-uv run python -c "import src.app; print('Startup import OK')"
-uv run python -m unittest discover -s tests -v
-```
-
-## Run the Gradio app
-
-Start the local web interface:
-
-```bash
-uv run jobsearchcrew-ui
-```
-
-Open the local URL printed by Gradio, normally:
-
-```text
-http://127.0.0.1:7860
-```
-
-To launch from the module directly:
-
-```bash
-uv run python src/app.py
-```
-
-### UI workflow
-
-1. Paste a public job URL or the complete job description in the text box.
-2. Click **Analyze Fit & Gaps**.
-3. Review the fit score, strengths, gaps, and positioning recommendations.
-4. The **Approve & Generate 1-Page CV** button becomes available only after Phase 1
-   succeeds.
-5. Click the approval button to run the tailoring and audit tasks.
-6. Preview the generated Markdown and download the generated `.docx` file.
-
-Blocked or login-protected job URLs cannot be scraped from the UI. Paste the full
-job description text instead. Phase 2 does not rerun Phase 1: its crew inputs come
-from the Gradio session state.
-
-## Run the CLI
-
-The terminal workflow remains available:
-
-```bash
-uv run jobsearchagents
-```
-
-Paste a job URL or job description and press `Ctrl+D` on macOS/Linux
-(or `Ctrl+Z` then Enter on Windows) when finished. The CLI prints the research and
-fit/gap analysis, then asks:
-
-```text
-Continue to create and audit a tailored CV? (y/N):
-```
-
-Enter `y` or `yes` to continue. Any other response stops without creating a CV.
-
-## Generated files
-
-The application writes generated data to `outputs/` and creates `logs/` as needed:
-
-- `company_and_jd_brief.md` - extracted requirements and company research
-- `fit_analysis.json` - structured fit score, strengths, gaps, and recommendations
-- `tailored_cv.json` - audited structured CV content used for Word rendering
-- `<user_name>_CV_<timestamp>.docx` - downloadable tailored CV
-
-## Trace a CrewAI run
-
-All crews in [src/crew.py](src/crew.py) enable CrewAI tracing with `tracing=True`.
-Tracing records agent decisions, task timelines, tool calls, LLM calls, and task
-outputs in CrewAI AMP.
-
-### Authenticate
-
-Sign in once from the project environment:
-
-```bash
-uv run crewai login
-```
-
-The browser flow connects your local environment to your CrewAI AMP account.
-
-### Check and control trace collection
-
-```bash
-uv run crewai traces status
-uv run crewai traces enable
-uv run crewai traces disable
-```
-
-### Run and inspect
-
-Start the Gradio app or CLI, then run both phases:
-
-```bash
-uv run jobsearchcrew-ui
+uv run jobsearchcrew-ui     # web UI at http://127.0.0.1:7860
 # or
-uv run jobsearchagents
+uv run jobsearchagents      # terminal version
 ```
 
-Open [CrewAI AMP](https://app.crewai.com) and navigate to the traces or executions
-view. Find the run by its recent timestamp. A trace shows:
+Always run commands from the repository root (the folder with `pyproject.toml`).
 
-- the evaluation and tailoring crews separately
-- each agent and task
-- Serper search calls
-- LLM prompts and responses
-- task timing and failures
-- structured fit analysis and CV audit outputs
+## Personalize it
 
-CrewAI can also retrieve recent task outputs locally:
+### `resource/master_profile.md` - your facts
+
+This is the **only source of truth** for the agents. The CV writer may use nothing that
+is not written here, and an auditor agent removes anything unsupported. So be complete
+and accurate. Plain Markdown, for example:
+
+```markdown
+# Target & Location
+Senior ML Engineer, Tel Aviv
+
+# Summary
+...
+
+# Core Technical Skills
+- AI / ML: ...
+- Development & Data: ...
+- Architecture: ...
+
+# Professional Experience
+## Company A - Role (2021-2024)
+- What you did, with numbers where you can
+## Company B - Role (2018-2021)
+- ...
+
+# Education
+...
+```
+
+> The repo currently contains the author's real profile. Overwrite it with yours. If
+> you push your fork to a public repo, don't publish personal data: run
+> `git rm --cached resource/master_profile.md` and add the path to `.gitignore`.
+
+### `resource/cv_template.docx` - your CV layout
+
+Create a normal Word document with your own design, then insert these
+[docxtpl](https://docxtpl.readthedocs.io) (Jinja) placeholders as plain text:
+
+| Placeholder | Filled with |
+|-------------|-------------|
+| `{{ target_title }}` | Job title the CV is aimed at |
+| `{{ summary }}` | 2-3 line professional summary |
+| `{% for bullet in nrgene_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 1st (most recent) job |
+| `{% for bullet in gm_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 2nd job |
+| `{% for bullet in emc_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 3rd job |
+| `{{ skills_ai }}` | AI skills line |
+| `{{ skills_dev_data }}` | Development & data skills line |
+| `{{ skills_arch }}` | Architecture skills line |
+
+Put each `{% for %}` / `{% endfor %}` in its own paragraph so the bullets come out as a
+list. Keep the Word styling you want on the `{{ bullet }}` paragraph.
+
+> **Important:** the CV structure is currently built for **three jobs**, and the field
+> names (`nrgene_bullets`, `gm_bullets`, `emc_bullets`) are the author's former employers.
+> They are just labels: the first, second, and third job in your profile map to them in
+> order. You can keep the names as-is, or rename them (and the matching placeholders in
+> your template) in the `TailoredCVContent` class in [src/crew.py](src/crew.py). If you
+> change the number of jobs, update that class and the template together.
+
+### Optional tweaks
+
+- **Model**: `llm:` per agent in [src/config/agents.yaml](src/config/agents.yaml)
+  (default `openai/gpt-4o-mini`).
+- **Region focus**: the researcher is written around the Israeli tech market. Edit the
+  wording in `agents.yaml` and `tasks.yaml` for another market.
+- **CV style rules** (word counts, one page, tone):
+  [src/skills/one-page-cv-tailor/SKILL.md](src/skills/one-page-cv-tailor/SKILL.md).
+
+## Run it
+
+| I want to... | Command |
+|--------------|---------|
+| Use the web UI | `uv run jobsearchcrew-ui` |
+| Use the terminal | `uv run jobsearchagents` |
+| Run the tests | `PYTHONPATH=src uv run python -m unittest discover -s tests -v` |
+
+You do **not** need `crewai run` - the commands above are all you need.
+
+### Web UI
+
+Open http://127.0.0.1:7860 after starting it.
+
+1. Paste a public job URL, or the full job description.
+2. Click **Analyze Fit & Gaps** and review the score, strengths, and gaps.
+3. Click **Approve & Generate 1-Page CV**.
+4. Preview the CV and download the `.docx`.
+
+If a URL is login-protected or blocked, paste the job description text instead.
+
+### Terminal
+
+Run `uv run jobsearchagents`, paste a job URL or description, then press `Ctrl+D`
+(macOS/Linux) or `Ctrl+Z` then Enter (Windows). After the analysis you are asked
+`Continue to create and audit a tailored CV? (y/N):`. Type `y` to continue; anything
+else stops.
+
+## Output files
+
+Written to `outputs/` (git-ignored):
+
+- `company_and_jd_brief.md` - job requirements and company research
+- `fit_analysis.json` - fit score, strengths, gaps, recommendations
+- `tailored_cv.json` - audited CV content
+- `<USER_NAME>_CV_<timestamp>.docx` - your tailored CV
+
+## Optional: trace a run
+
+Crews have CrewAI tracing enabled. To see agent steps, tool calls, and LLM prompts in
+[CrewAI AMP](https://app.crewai.com):
 
 ```bash
-uv run crewai log-tasks-outputs
+uv run crewai login            # one-time browser sign-in
+uv run crewai traces status    # also: enable / disable
 ```
 
-To replay a failed task, use the task ID displayed by CrewAI:
-
-```bash
-uv run crewai replay -t <task_id>
-```
-
-Tracing requires CrewAI AMP login and account access. `SERPER_API_KEY` and
-`OPENAI_API_KEY` are still required for an actual run.
+Tracing is optional; runs work without logging in. Locally you can also use
+`uv run crewai log-tasks-outputs` and `uv run crewai replay -t <task_id>`.
 
 ## Project layout
 
 ```text
+resource/
+  master_profile.md      # YOUR facts (edit this)
+  cv_template.docx       # YOUR Word template (create this, git-ignored)
 src/
   app.py                 # Gradio frontend
   main.py                # CLI frontend
-  crew.py                # Evaluation and tailoring crew definitions
+  crew.py                # Crews and CV data structure
   config/
-    agents.yaml          # Agent roles and goals
+    agents.yaml          # Agent roles, goals, models
     tasks.yaml           # Task descriptions and outputs
-  utils/
-    job_fetcher.py       # URL fetching and job text cleanup
-outputs/                 # Generated analysis and CV files
-logs/                    # Local log directory created by the app
-master_profile.md        # Candidate facts used by both phases
-cv_template.docx         # docxtpl template rendered in Phase 2
+  skills/one-page-cv-tailor/SKILL.md   # CV style rules
+  utils/job_fetcher.py   # URL fetching and job text cleanup
+outputs/                 # Generated files
+.env                     # YOUR API keys (create from .env.example)
 ```
 
 ## Troubleshooting
 
-- **`OPENAI_API_KEY is required`**: set the key in `.env` or export it in your shell.
-- **A URL cannot be scraped**: paste the full job description directly into the UI.
-- **The Gradio port is already used**: stop the existing process or configure a
-  different launch port in `launch_app()`.
-- **No CV download appears**: confirm Phase 1 succeeded and click the approval button;
-  inspect the terminal and CrewAI trace if the audit task fails.
-- **Import or packaging errors**: run `uv sync` again, then
-  `uv run python -c "import src.app"`.
+- **`OPENAI_API_KEY is required`** or search errors: check `.env` exists in the repo
+  root and has no typos, extra spaces around `=`, or stray text on the key lines.
+- **`FileNotFoundError ... resource/...`**: `resource/master_profile.md` or
+  `resource/cv_template.docx` is missing, or you are not running from the repo root.
+- **Output file is named `None_CV_...docx`**: `USER_NAME` is not set in `.env`.
+- **Template errors when generating the CV**: a placeholder is misspelled or a
+  `{% for %}` has no matching `{% endfor %}`. Compare with the table above.
+- **A URL cannot be scraped**: paste the full job description instead.
+- **Port 7860 already in use**: stop the other process, or change the launch port in
+  `launch_app()` in `src/app.py`.
+- **No CV download appears**: make sure Phase 1 succeeded and you clicked the approval
+  button; check the terminal output for errors.
+- **Import errors**: run `uv sync` again, then
+  `uv run python -c "import src.app; print('OK')"`.

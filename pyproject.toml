@@ -16,10 +16,6 @@ dependencies = [
 jobsearchagents = "main:run"
 jobsearchcrew-ui = "src.app:launch_app"
 run_crew = "main:run"
-train = "main:train"
-replay = "main:replay"
-test = "main:test"
-run_with_trigger = "main:run_with_trigger"
 
 [build-system]
 requires = ["hatchling"]

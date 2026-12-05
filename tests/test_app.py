@@ -35,6 +35,7 @@ class AppTests(unittest.TestCase):
         )
 
         with tempfile.TemporaryDirectory() as temp_dir:
+            (Path(temp_dir) / "resource").mkdir()
             (Path(temp_dir) / "resource/master_profile.md").write_text(
                 "Profile",
                 encoding="utf-8",

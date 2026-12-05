@@ -224,5 +224,6 @@ __marimo__/
 
 # Private
 resource/cv_template.docx
-/outputs.DS_Store
+/outputs
+/logs
 .DS_Store

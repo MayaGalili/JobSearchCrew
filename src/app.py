@@ -105,7 +105,7 @@ def analyze_fit(job_input: str, _session: dict[str, Any]):
 
     try:
         job_description = fetch_job_description(job_input, fallback_to_cli=False)
-        master_profile = (PROJECT_ROOT / "master_profile.md").read_text(encoding="utf-8")
+        master_profile = (PROJECT_ROOT / "resource" / "master_profile.md").read_text(encoding="utf-8")
         inputs = {
             "job_input": job_description,
             "master_profile": master_profile,
