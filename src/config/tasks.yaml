@@ -72,7 +72,7 @@ audit_cv_task:
     2. The tone is sharp, action-oriented, and fits a 1-page executive/senior engineer layout.
     3. There are no horizontal divider lines (---).
     Return the final CV as structured content with these fields:
-    target_title, summary, nrgene_bullets, gm_bullets, emc_bullets, skills_ai,
+    target_title, summary, job1_bullets, job2_bullets, job3_bullets, skills_ai,
     skills_dev_data, and skills_arch. Keep the experience bullet counts within
     the schema limits and do not add unsupported facts.
   expected_output: >

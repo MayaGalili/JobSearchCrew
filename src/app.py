@@ -80,9 +80,9 @@ def _cv_markdown(cv_content: Any) -> str:
             lines.extend(f"- {bullet}" for bullet in bullets)
             lines.append("")
 
-    append_bullets("Experience - NRGene", data.get("nrgene_bullets"))
-    append_bullets("Experience - General Motors", data.get("gm_bullets"))
-    append_bullets("Experience - EMC", data.get("emc_bullets"))
+    append_bullets("Experience - Job 1", data.get("job1_bullets"))
+    append_bullets("Experience - Job 2", data.get("job2_bullets"))
+    append_bullets("Experience - Job 3", data.get("job3_bullets"))
 
     skills = [
         ("AI", data.get("skills_ai")),

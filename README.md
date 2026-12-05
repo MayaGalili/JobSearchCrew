@@ -61,8 +61,17 @@ git-ignored. Never commit it.
 
 Put two files in the `resource/` folder (see [Personalize it](#personalize-it)):
 
-- `resource/master_profile.md` - your career facts (replace the example)
-- `resource/cv_template.docx` - your Word CV layout (you create this, it is not in the repo)
+- `resource/master_profile.md` - your career facts
+- `resource/cv_template.docx` - your Word CV layout (git-ignored, so not in the repo)
+
+The fastest way to start is to copy the fabricated examples and edit them:
+
+```bash
+cp examples/master_profile.example.md resource/master_profile.md
+cp examples/cv_template.example.docx resource/cv_template.docx
+```
+
+This overwrites any file already in `resource/`.
 
 ### 5. Run it
 
@@ -80,7 +89,8 @@ Always run commands from the repository root (the folder with `pyproject.toml`).
 
 This is the **only source of truth** for the agents. The CV writer may use nothing that
 is not written here, and an auditor agent removes anything unsupported. So be complete
-and accurate. Plain Markdown, for example:
+and accurate. Start from [examples/master_profile.example.md](examples/master_profile.example.md)
+(fabricated data, replace all of it). Plain Markdown, for example:
 
 ```markdown
 # Target & Location
@@ -110,16 +120,18 @@ Senior ML Engineer, Tel Aviv
 
 ### `resource/cv_template.docx` - your CV layout
 
-Create a normal Word document with your own design, then insert these
+Start from [examples/cv_template.example.docx](examples/cv_template.example.docx)
+(fabricated name and jobs): open it in Word, change the name, contact line, job titles,
+and education, and adjust the styling. Or build your own document and insert these
 [docxtpl](https://docxtpl.readthedocs.io) (Jinja) placeholders as plain text:
 
 | Placeholder | Filled with |
 |-------------|-------------|
 | `{{ target_title }}` | Job title the CV is aimed at |
 | `{{ summary }}` | 2-3 line professional summary |
-| `{% for bullet in nrgene_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 1st (most recent) job |
-| `{% for bullet in gm_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 2nd job |
-| `{% for bullet in emc_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 3rd job |
+| `{% for bullet in job1_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 1st (most recent) job |
+| `{% for bullet in job2_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 2nd job |
+| `{% for bullet in job3_bullets %}` `{{ bullet }}` `{% endfor %}` | Bullets for your 3rd job |
 | `{{ skills_ai }}` | AI skills line |
 | `{{ skills_dev_data }}` | Development & data skills line |
 | `{{ skills_arch }}` | Architecture skills line |
@@ -127,12 +139,13 @@ Create a normal Word document with your own design, then insert these
 Put each `{% for %}` / `{% endfor %}` in its own paragraph so the bullets come out as a
 list. Keep the Word styling you want on the `{{ bullet }}` paragraph.
 
-> **Important:** the CV structure is currently built for **three jobs**, and the field
-> names (`nrgene_bullets`, `gm_bullets`, `emc_bullets`) are the author's former employers.
-> They are just labels: the first, second, and third job in your profile map to them in
-> order. You can keep the names as-is, or rename them (and the matching placeholders in
-> your template) in the `TailoredCVContent` class in [src/crew.py](src/crew.py). If you
-> change the number of jobs, update that class and the template together.
+> **Important:** the CV is currently built for **three jobs**. The first, second, and
+> third job in your profile map to `job1_bullets`, `job2_bullets`, and `job3_bullets`, so
+> list your jobs from most recent to oldest. The company names and dates next to the
+> bullets are typed by you in the template (the agents only fill the bullets). To use a
+> different number of jobs, change the `TailoredCVContent` class in
+> [src/crew.py](src/crew.py), the field list in `audit_cv_task` in
+> [src/config/tasks.yaml](src/config/tasks.yaml), and the template together.
 
 ### Optional tweaks
 
@@ -196,6 +209,9 @@ Tracing is optional; runs work without logging in. Locally you can also use
 ## Project layout
 
 ```text
+examples/
+  master_profile.example.md   # fabricated sample profile to copy
+  cv_template.example.docx    # fabricated sample Word template to copy
 resource/
   master_profile.md      # YOUR facts (edit this)
   cv_template.docx       # YOUR Word template (create this, git-ignored)

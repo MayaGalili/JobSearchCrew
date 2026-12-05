@@ -33,14 +33,14 @@ class FitAnalysisReport(BaseModel):
 class TailoredCVContent(BaseModel):
   target_title: str = Field(..., description="Target role title under the name")
   summary: str = Field(..., description="3-line tailored professional summary")
-  nrgene_bullets: list[str] = Field(
-      ..., min_length=3, max_length=4, description="Bullets for NRGene"
+  job1_bullets: list[str] = Field(
+      ..., min_length=3, max_length=4, description="Bullets for the most recent job in the profile"
   )
-  gm_bullets: list[str] = Field(
-      ..., min_length=2, max_length=3, description="Bullets for General Motors"
+  job2_bullets: list[str] = Field(
+      ..., min_length=2, max_length=3, description="Bullets for the second job in the profile"
   )
-  emc_bullets: list[str] = Field(
-      ..., min_length=1, max_length=2, description="Bullets for EMC"
+  job3_bullets: list[str] = Field(
+      ..., min_length=1, max_length=2, description="Bullets for the third job in the profile"
   )
   skills_ai: str = Field(
       ..., description="Comma-separated AI & Agents skills"
